@@ -1658,6 +1658,8 @@
     const CIRC_SUPPLY = MAX_SUPPLY - BURNED - OWNER;
 
     let currentNetwork = "polygon";
+    let priceRequestInFlight = false;
+    const lastPriceByNetwork = {};
 
     const fmtUSD = (n, opts={}) =>
       (isFinite(n)
@@ -1801,34 +1803,78 @@
       return price;
     }
 
-    async function fetchTBPPrice() {
-      const cfg = getConfig();
+    function renderPriceCards(price, labelSuffix = "") {
       const priceEl = document.getElementById("price");
       const mcEl = document.getElementById("marketcap");
 
+      const fdv = price * MAX_SUPPLY;
+      const circ = price * CIRC_SUPPLY;
+      const suffix = labelSuffix ? `<span class="muted">${labelSuffix}</span>` : "";
+
+      if (priceEl) {
+        priceEl.innerHTML =
+          `💰 Current Price<span class="stat-num">${fmtPriceUSD(price)}</span>${suffix}`;
+      }
+
+      if (mcEl) {
+        mcEl.innerHTML =
+          `🧮 MC (circulating est.)<span class="stat-num">${fmtUSD(circ)}</span><span class="stat-num">FDV: ${fmtUSD(fdv)}</span>`;
+      }
+    }
+
+    function renderPricePlaceholder(message, marketMessage) {
+      const priceEl = document.getElementById("price");
+      const mcEl = document.getElementById("marketcap");
+
+      if (priceEl) {
+        priceEl.innerHTML = `💰 Current Price<span class="stat-num">${message}</span>`;
+      }
+      if (mcEl) {
+        mcEl.innerHTML = `🧮 MC (circulating est.)<span class="stat-num">${marketMessage}</span>`;
+      }
+    }
+
+    async function fetchTBPPrice() {
+      if (priceRequestInFlight) return;
+
+      const cfg = getConfig();
+      const requestedNetwork = currentNetwork;
+
+      if (!cfg.isLive) {
+        renderPricePlaceholder('Coming Soon', 'Coming Soon');
+        return;
+      }
+
+      priceRequestInFlight = true;
+
       try {
-        let price = await fetchFromGecko(cfg).catch(() => null);
-        if (!price) price = await fetchFromDexscreener(cfg);
-
-        const fdv = price * MAX_SUPPLY;
-        const circ = price * CIRC_SUPPLY;
-
-        if (priceEl) {
-          priceEl.innerHTML =
-            `💰 Current Price<span class="stat-num">${fmtPriceUSD(price)}</span>`;
+        let price = await fetchFromDexscreener(cfg).catch(() => null);
+        if (!price || !isFinite(price)) {
+          price = await fetchFromGecko(cfg);
         }
 
-        if (mcEl) {
-          mcEl.innerHTML =
-            `🧮 MC (circulating est.)<span class="stat-num">${fmtUSD(circ)}</span><span class="stat-num">FDV: ${fmtUSD(fdv)}</span>`;
+        if (!price || !isFinite(price)) {
+          throw new Error("Price missing");
+        }
+
+        lastPriceByNetwork[requestedNetwork] = {
+          price,
+          updatedAt: Date.now()
+        };
+
+        if (requestedNetwork === currentNetwork) {
+          renderPriceCards(price);
         }
       } catch (e) {
-        if (priceEl) {
-          priceEl.innerHTML = `💰 Current Price<span class="stat-num">${cfg.isLive ? 'Unavailable' : 'Coming Soon'}</span>`;
+        const cached = lastPriceByNetwork[requestedNetwork];
+
+        if (requestedNetwork === currentNetwork && cached && isFinite(cached.price)) {
+          renderPriceCards(cached.price, "Last valid price");
+        } else if (requestedNetwork === currentNetwork) {
+          renderPricePlaceholder('Loading...', 'Loading...');
         }
-        if (mcEl) {
-          mcEl.innerHTML = `🧮 MC (circulating est.)<span class="stat-num">${cfg.isLive ? 'Error' : 'Coming Soon'}</span>`;
-        }
+      } finally {
+        priceRequestInFlight = false;
       }
     }
 
@@ -1839,7 +1885,7 @@
       });
     });
 
-    setInterval(fetchTBPPrice, 10000);
+    setInterval(fetchTBPPrice, 30000);
 
     var aiqCtx = [];
 
