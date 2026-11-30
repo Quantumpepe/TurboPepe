@@ -1126,7 +1126,7 @@
           <div class="hero-chip-row">
             <div class="chip"><span>🧪</span> Product-first: real tools, shipped weekly</div>
             <div class="chip"><span>🤖</span> Live AI assistant (Website & Telegram)</div>
-            <div class="chip"><span>✅</span> 0% tax • LP burned • verifiable on-chain</div>
+            <div class="chip"><span>✅</span> 0% tax (reported) • LP NFT burn proof</div>
           </div>
 
           <div class="network-bar">
@@ -1169,7 +1169,7 @@
             <div class="stat-card">
               <div class="stat-label">MARKET CAP</div>
               <div class="stat-value" id="marketcap">
-                🧮 MC (circulating est.)
+                🧮 Supply valuation (30 Nov 2026 snapshot)
                 <span class="stat-num">Loading...</span>
               </div>
             </div>
@@ -1262,7 +1262,7 @@
               <p><strong>What’s live right now</strong></p>
               <ul class="mt-05">
                 <li>• Website + Telegram AI assistant (ask questions anytime)</li>
-                <li>• Transparent on-chain fundamentals (0% tax, LP burned)</li>
+                <li>• Reported 0% tax and documented LP NFT transfer</li>
                 <li>• TBP-AI NFTs as long-term access and utility passes</li>
                 <li>• Multi-chain expansion architecture in progress</li>
               </ul>
@@ -1332,9 +1332,9 @@
       <section class="section">
         <div class="section-inner section-split">
           <div class="card">
-            <h2 class="section-title">🔥 Liquidity Burned Forever</h2>
+            <h2 class="section-title">🔥 Liquidity Position Burn Proof</h2>
             <p id="liquidityBurnText">
-              TBP’s original Polygon LP has been burned — locked forever. No hidden games, no exit doors, just clean on-chain proof.
+              SushiSwap V3 position NFT #13862 was transferred to the dead address on 3 May 2025. Verify the current position with TBP AI; this does not establish that all pool liquidity is burned.
             </p>
             <div class="burn-media mt-1">
               <img src="LP-AI2.png" alt="TurboPepe burning LP">
@@ -1393,10 +1393,10 @@
               <h2 class="section-title mt-15">📊 Tokenomics</h2>
               <div class="tokenomics" id="tokenomicsBox">
                 Total Supply: 200,000,000,000 TBP<br>
-                Burned: 15,000,000,000 TBP<br>
-                Circulating (est.): ~185,000,000,000 TBP<br>
-                Owner (transparent): ~14,000,000,000 TBP (for listings/ops)<br>
-                Majority of supply is in the liquidity pool (check live trackers).<br>
+                Burned: 25,000,000,000 TBP at dead address<br>
+                Outside burn addresses: 175,000,000,000 TBP (not verified circulating supply)<br>
+                Snapshot: Polygon block 98242602, 30 Nov 2026.<br>
+                Current owner allocation and circulating supply are not verified.<br>
                 Original Chain: Polygon • Expansion Chain: Base
               </div>
             </div>
@@ -1497,10 +1497,10 @@
               <li><strong>Name:</strong> TurboPepe-AI</li>
               <li><strong>Symbol:</strong> TBP</li>
               <li><strong>Total Supply:</strong> 200,000,000,000 TBP</li>
-              <li><strong>Burned:</strong> 15,000,000,000 TBP</li>
-              <li><strong>Circulating (est.):</strong> ~185,000,000,000 TBP</li>
-              <li><strong>Owner (transparent):</strong> ~14,000,000,000 TBP (listings/ops)</li>
-              <li><strong>Taxes:</strong> 0% Buy/Sell</li>
+              <li><strong>Burned:</strong> 25,000,000,000 TBP at dead address</li>
+              <li><strong>Outside burn addresses:</strong> 175,000,000,000 TBP (not verified circulating supply)</li>
+              <li><strong>Snapshot:</strong> Polygon block 98242602, 30 Nov 2026; circulating supply and current owner allocation not verified.</li>
+              <li><strong>Taxes:</strong> 0% Buy/Sell (reported)</li>
               <li><strong>Original Home:</strong> Polygon</li>
               <li><strong>Expansion Path:</strong> Base + future cross-chain utility</li>
             </ul>
@@ -1658,7 +1658,7 @@
         nftUrl: "https://quantumpepe.github.io/NFTs-WalletConnectV2/",
         chartHint: "Viewing Polygon data.",
         nftNote: "Network: Polygon • Mint Gold or Silver",
-        liquidityText: "TBP’s original Polygon LP has been burned — locked forever. No hidden games, no exit doors, just clean on-chain proof.",
+        liquidityText: "SushiSwap V3 position NFT #13862 was transferred to the dead address on 3 May 2025. Verify the current position with TBP AI; this does not establish that all pool liquidity is burned.",
         isLive: true
       },
       base: {
@@ -1685,10 +1685,8 @@
       }
     };
 
-    const MAX_SUPPLY = 200000000000;
-    const BURNED = 15000000000;
-    const OWNER = 14000000000;
-    const CIRC_SUPPLY = MAX_SUPPLY - BURNED - OWNER;
+    const REFERENCE_TOTAL_SUPPLY = 200000000000;
+    const REFERENCE_OUTSIDE_BURN = 175000000000; // Polygon block 98242602, not circulating supply
 
     let currentNetwork = "polygon";
     let priceRequestInFlight = false;
@@ -1840,8 +1838,8 @@
       const priceEl = document.getElementById("price");
       const mcEl = document.getElementById("marketcap");
 
-      const fdv = price * MAX_SUPPLY;
-      const circ = price * CIRC_SUPPLY;
+      const fdv = price * REFERENCE_TOTAL_SUPPLY;
+      const circ = price * REFERENCE_OUTSIDE_BURN;
       const suffix = labelSuffix ? `<span class="muted">${labelSuffix}</span>` : "";
 
       if (priceEl) {
@@ -1851,7 +1849,7 @@
 
       if (mcEl) {
         mcEl.innerHTML =
-          `🧮 MC (circulating est.)<span class="stat-num">${fmtUSD(circ)}</span><span class="stat-num">FDV: ${fmtUSD(fdv)}</span>`;
+          `🧮 Supply valuation (30 Nov 2026 snapshot)<span class="stat-num">Outside burn: ${fmtUSD(circ)}</span><span class="stat-num">Total supply: ${fmtUSD(fdv)}</span>`;
       }
     }
 
@@ -1863,7 +1861,7 @@
         priceEl.innerHTML = `💰 Current Price<span class="stat-num">${message}</span>`;
       }
       if (mcEl) {
-        mcEl.innerHTML = `🧮 MC (circulating est.)<span class="stat-num">${marketMessage}</span>`;
+        mcEl.innerHTML = `🧮 Supply valuation (30 Nov 2026 snapshot)<span class="stat-num">${marketMessage}</span>`;
       }
     }
 
@@ -2005,7 +2003,7 @@
         a:"Use the active network buy link on the website and always verify the current contract address shown above."
       },
       { q:/tokenomics|supply|burn|owner|lp|umlauf/i,
-        a:"Total ~190B; burned ~10B; circulating ~166B; owner ~14B (listings/ops). 0% tax."
+        a:"Last recorded Polygon snapshot (30 Nov 2026, block 98242602): total supply 200B, dead address 25B, outside burn addresses 175B. Circulating supply not verified. Live assistant currently unavailable."
       },
       { q:/ai|ki|what .*tbp|who .*you|wer bist du/i,
         a:"I’m TBP, the crypto-native AI layer behind the TurboPepe ecosystem. 🧠🐸"
